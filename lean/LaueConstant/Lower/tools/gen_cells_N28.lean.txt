@@ -1,0 +1,21 @@
+import LaueConstant.Lower.N28Data
+open Laue.Lower
+
+partial def findR (C : Cert) (P : Params) (lo rn : ℤ) : ℤ :=
+  if rn ≤ 0 then 0 else if cellOK C P (lo + rn) rn then rn else findR C P lo (rn / 2)
+
+partial def genCells (C : Cert) (P : Params) (hi rmax : ℤ) (lo : ℤ) (acc : Array ℤ) : Array ℤ :=
+  if hi ≤ lo then acc else
+    let rn := findR C P lo rmax
+    if rn == 0 then acc.push (-1) else genCells C P hi rmax (lo + 2 * rn) (acc.push rn)
+
+def run (K : ℕ) (rmax : ℤ) : IO Unit := do
+  let C : Cert := N28.cert
+  let P : Params := { N28.params with K := K }
+  let cells := genCells C P (18 * 16384) rmax 0 #[]
+  IO.println s!"K+3={K+3} rmax={rmax} cells={cells.size} min={cells.foldl min 100000} certOK={certOK C} tail={tailOK C P 18}"
+  IO.println s!"{cells.toList}"
+
+#eval run 17 4096
+#eval run 21 4096
+#eval run 25 4096

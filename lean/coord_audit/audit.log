@@ -1,0 +1,37 @@
+== coordinator clean rebuild + audit, start Sun Dec  6 20:09:03 EST 2026
+== forbidden-construct scan (non-comment hits):
+LaueConstant/Upper/Positivity.lean:10:(kernel reduction, exact rational arithmetic, no `native_decide`).
+LaueConstant/Upper/Main.lean:16:No hypothesis, no `sorry`, no `native_decide`; axioms: `propext`, `Classical.choice`, `Quot.sound`.
+LaueConstant/Lower/Main.lean:12:Both are unconditional: no hypothesis, no `sorry`, no `native_decide`, no new axiom.
+== (end scan)
+== removing project build outputs (Mathlib cache untouched)
+== lake build LaueConstant
+Build completed successfully (18449 jobs).
+lake build LaueConstant  851.80s user 863.86s system 207% cpu 13:44.92 total
+== lake build exit: 0 0
+== axiom audit
+'coord_enclosure' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Laue.laueConstant_ge_direct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Laue.laueConstant_ge_direct_N28' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Laue.laueConstant_ge_direct_N12' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Laue.laue_ge_of_dual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Laue.laueConstant_lt_844950250269033729' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Laue.laueConstant_lt_844950250734893551' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Laue.laueConstant_lt_8449963' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Laue.laueConstant_lt_8470205' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Laue.Upper.laueConstant_le_of_cert' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Laue.Lower.laueConstant_ge_of_cert' depends on axioms: [propext, Classical.choice, Quot.sound]
+laueConstant : ℝ
+def Laue.laueConstant : ℝ :=
+sInf {l | ∃ p, LaueAdmissible p ∧ laue p = l}
+structure Laue.LaueAdmissible (p : ℝ → ℝ) : Prop
+number of parameters: 1
+fields:
+  Laue.LaueAdmissible.admissible : Admissible p
+  Laue.LaueAdmissible.integrable_sq_mul_ft : MeasureTheory.Integrable (fun y => y ^ 2 * ftRe p y) MeasureTheory.volume
+constructor:
+  Laue.LaueAdmissible.mk {p : ℝ → ℝ} (admissible : Admissible p)
+    (integrable_sq_mul_ft : MeasureTheory.Integrable (fun y => y ^ 2 * ftRe p y) MeasureTheory.volume) :
+    LaueAdmissible p
+== audit exit: 0
+== done Sun Dec  6 20:22:51 EST 2026

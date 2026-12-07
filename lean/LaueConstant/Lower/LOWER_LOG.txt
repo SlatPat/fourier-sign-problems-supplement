@@ -1,0 +1,133 @@
+LOWER BOUND FOR LAUE'S CONSTANT BY A DIRECT DUAL CERTIFICATE -- build / timing log
+=================================================================================
+Machine: Apple silicon laptop (10 cores; at most 4 used).  Lean v4.37.0-rc2 + Mathlib.
+All commands run from ~/lean-projects/LaueConstant with  export PATH=$HOME/.elan/bin:$PATH LEAN_NUM_THREADS=2 (or 3).
+Wall times include contention with another agent building LaueConstant/Upper at the same time.
+
+Files (LaueConstant/Lower/)
+  Duality.lean    weak duality  Kh + Kc <= x^2 - lam  ==>  4 pi^2 lam^2 <= laue p      (Laue.laue_ge_of_dual)
+  Hermite.lean    list polynomials; F(H_n(sqrt(2pi)x) e^{-pi x^2}) = (-i)^n (same)    (ft_Phi_herm, asd_mkZ)
+  Taylor.lean     Taylor's theorem for an explicit derivative chain                     (taylor_chain)
+  Chain.lean      Cert structure, slack function G = Gf C 0 and its derivative chain, tail bound, evenness
+  Ball.lean       fixed-point ball arithmetic on integers + soundness lemmas
+  Elem.lean       ball enclosures of exp, cos, sin at rationals (Taylor + Complex.exp_bound + doubling)
+  Checker.lean    cellOK / checkCells and soundness                                     (cellOK_sound, checkCells_sound)
+  Assemble.lean   tailOK, certOK, G_nonneg, laue_ge_of_cert, laueConstant_ge_of_cert
+  N12Data.lean    integer data of the N=12 certificate (rho = 0.9192) + checker parameters   [generated]
+  N12Cells1-3.lean  16 `decide +kernel` theorems = 121 cells covering [0,12)                  [generated]
+  N12.lean        certOK/paramsOK/tailOK by `decide +kernel`; G >= 0 on R; (9192/10000)^2 <= laueConstant [generated]
+  Main.lean       Laue.laueConstant_ge_direct_N12 : 0.844928 <= laueConstant, axiom audit
+Generators (scratchpad .../scratchpad/lower/, copied to LaueConstant/Lower/tools/):
+  mkcert.py   JSON certificate (x-variable, orthonormal Hermite) -> integer data (u = sqrt(2pi) x), prints the numerical optimum rho
+  mkdata.py   integer data -> <Name>Data.lean
+  gen cells   a Lean `#eval` script running the SAME checker `cellOK` (compiled) greedily: largest radius rmax/2^j accepted
+  mkchunks.py cell radii -> <Name>Cells*.lean and <Name>.lean
+
+--- prototypes / measurements --------------------------------------------------------------
+[kernel] bcossin (cos & sin ball, 256-bit fixed point, Taylor order 26, 7 doublings):
+         600 evaluations by `decide +kernel`: 19 s user (+34 s system)  => ~30 ms per (cos,sin) pair
+[python] explore2.py: a 2nd-order (value+gradient+Hessian bound) scheme needs ~25 000-45 000 cells for N=12
+         because the slack G is uniformly tiny (~rho_opt - rho) on [0, 3]: abandoned.
+[python] explore3.py: order-16..20 Taylor models with the crude/quadratic acceptance test: ~90 cells.  Adopted.
+[lean #eval] cell counts for the N=12 data on [0,12), grid 1/4096 (gen2.lean):
+         rho=0.91919   order 16: 88 cells;  order 20: 74 cells (rmax 1/4)
+         rho=0.919195  order 20: 80 cells
+         rho=0.9191999 order 20: 110 cells
+         rho=0.9192    order 20: 121 cells (smallest radius 1/4096)        <- used
+         rho=0.91920004 : NO cell list at this grid (true optimum of the rounded data: 0.9192000490332)
+[kernel] first 4 cells of the final list by `decide +kernel`: 1.6 s  (~0.4 s per cell)
+
+--- L1 build (N = 12, rho = 0.9192, order-20 Taylor models, 121 cells in 16 theorems, 3 files) -----
+$ time lake build LaueConstant.Lower.N12      (LEAN_NUM_THREADS=3; includes N12Data, N12Cells1-3, N12)
+  Built LaueConstant.Lower.N12Data (4.7s)
+  Built LaueConstant.Lower.N12Cells3 (70s)
+  Built LaueConstant.Lower.N12Cells1 (98s)
+  Built LaueConstant.Lower.N12Cells2 (99s)
+  Built LaueConstant.Lower.N12 (28s)
+  81.01s user 56.30s system 2:17.74 total
+$ lake env lean LaueConstant/Lower/Main.lean      (axiom audit, verbatim)
+'Laue.laue_ge_of_dual' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Laue.Lower.ft_Phi_herm' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Laue.Lower.asd_mkZ' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Laue.Lower.taylor_chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Laue.Lower.mem_bexpNeg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Laue.Lower.mem_bcossin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Laue.Lower.cellOK_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Laue.Lower.checkCells_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Laue.Lower.tailOK_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Laue.Lower.G_nonneg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Laue.Lower.laue_ge_of_cert' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Laue.Lower.laueConstant_ge_of_cert' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Laue.Lower.N12.chunk0' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Laue.Lower.N12.G_nonneg'' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Laue.Lower.N12.laueConstant_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Laue.laue_ge_direct_N12' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Laue.laueConstant_ge_direct_N12' depends on axioms: [propext, Classical.choice, Quot.sound]
+  (`decide +kernel` adds no axiom: the proof term is `of_decide_eq_true (Eq.refl true)`, checked by the kernel.)
+
+--- mutation tests (mutations_lower/, results in mutations_lower/results.log) ---------------
+  M0  control: first 7 cells of the real certificate                                   SUCCEEDS
+  M1  rho 0.9192 -> 0.9193, same cells                                                 FAILS (boolean is false)
+  M2  rho = 0.9192001 (> optimum 0.9192000490): smallest cell at the origin            FAILS
+  M3  sign of the first cosine weight flipped: certOK                                  FAILS ("proved ... is false")
+  M4  sign of the first cosine weight flipped: cells                                   FAILS
+  M5  first Hermite coefficient lowered by 1e-6 (relative): cells near 0               FAILS
+  M5b first Hermite coefficient raised by 1e-6: cells on [1, 1.75]                     FAILS   (M5c control: SUCCEEDS)
+  M6  final arithmetic with r = 0.844929 > 0.9192^2                                    FAILS
+  M7  one cell removed (gap)                                                           FAILS
+  E   #eval of the same booleans: M0 true, M1 false, M2 false, M3 false, M4 false, M5 false, M5b false, M5c true, M7 false
+
+--- L2 (N = 28, rho = 0.9192117, rho^2 = 0.84495014941689) ----------------------------------
+$ python mkcert.py cert_dual_N28.json N28 certN28_int.json 440 22
+  (rounding: Hermite coefficients to multiples of 2^-440, weights/frequencies to multiples of 2^-40)
+  crude tail bound at U=17: 138 (too big), U=18: 0.001 vs U^2 - 1 - sum|w| = 44.7  -> U = 18
+  numerical optimum of the rounded data: rho_max = 0.91921174764 (rho_max^2 = 0.8449502370)
+[lean #eval] cell counts on [0,18), grid 1/16384, 400-bit fixed point, 8 doublings (gen_cells_N28.lean.txt, 3 runs: 49 s user):
+         order 20: 305 cells;   order 24: 226 cells;   order 28: 186 cells (smallest radius 1/16384)   <- order 28 used
+[kernel] 2 cells: 4.2 s user (2.1 s per cell).  6 cells in ONE theorem: 13 s user + 35 s system (memory pressure on a
+         loaded 16 GB machine) -> chunks of 3 cells per theorem (62 theorems, 4 files).
+$ time lake build LaueConstant.Lower.N28        (LEAN_NUM_THREADS=1, i.e. the 4 cell files one after the other; machine load 30-190)
+  Built LaueConstant.Lower.N28Cells4 (104s)
+  Built LaueConstant.Lower.N28Cells3 (152s)
+  Built LaueConstant.Lower.N28Cells2 (182s)
+  Built LaueConstant.Lower.N28Cells1 (162s)
+  Built LaueConstant.Lower.N28 (9.7s)
+  369.97s user 37.64s system 10:23.33 total
+$ lake build LaueConstant.Lower.Main      (after regenerating N12.lean / N28.lean without `simpa [cert]`; cell files unchanged)
+  Built LaueConstant.Lower.N12 (12s)   Built LaueConstant.Lower.N28 (15s)   Built LaueConstant.Lower.Main (3.0s)
+  axiom audit, verbatim (additional lines; the N12 lines are identical to the ones above):
+info: LaueConstant/Lower/Main.lean:76:0: 'Laue.Lower.N28.chunk0' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LaueConstant/Lower/Main.lean:77:0: 'Laue.Lower.N28.G_nonneg'' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LaueConstant/Lower/Main.lean:78:0: 'Laue.Lower.N28.laueConstant_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LaueConstant/Lower/Main.lean:79:0: 'Laue.laue_ge_direct_N12' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LaueConstant/Lower/Main.lean:80:0: 'Laue.laueConstant_ge_direct_N12' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LaueConstant/Lower/Main.lean:81:0: 'Laue.laue_ge_direct' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LaueConstant/Lower/Main.lean:82:0: 'Laue.laueConstant_ge_direct' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LaueConstant/Lower/Main.lean:83:0: 'Laue.laueConstant_ge_direct_N28' depends on axioms: [propext, Classical.choice, Quot.sound]
+$ echo "import LaueConstant.Lower.Main" >> LaueConstant.lean ; time lake build
+  Build completed successfully (18445 jobs).      (whole project incl. LaueConstant/Upper and Experiments; green)
+$ grep -rn "sorry\|native_decide\|^axiom\|ofReduceBool" LaueConstant/Lower/*.lean
+  LaueConstant/Lower/Main.lean:12:Both are unconditional: no hypothesis, no `sorry`, no `native_decide`, no new axiom.   (prose only)
+
+N28 mutation tests (appended to mutations_lower/results.log):
+  M8  N28, rho = 0.9192118 (> optimum 0.91921174764): smallest cell at the origin      FAILS
+  M9  N28 control: same cell, real data: SUCCEEDS;  #eval: rho=0.9192118 false; flipped first weight: certOK false, first cell false
+
+Totals: kernel time for all cell checks  N12: ~80 s user (121 cells, ~0.5 s/cell incl. per-theorem setup)
+                                         N28: ~370 s user (186 cells, ~2 s/cell)
+
+--- clean replay (isolated copy of the project: Defs..Steps + Lower/, fresh .lake/build, Mathlib packages symlinked) ----
+$ cd <scratchpad>/lower/replay ; printf 'import LaueConstant.Lower.Main\n' > LaueConstant.lean
+$ time lake build LaueConstant        (LEAN_NUM_THREADS=3; everything in the project rebuilt from source)
+  Built LaueConstant.Lower.Checker (7.2s)      Built LaueConstant.Lower.Assemble (13s)
+  Built LaueConstant.Lower.N12Data (12s)       Built LaueConstant.Lower.N28Data (12s)
+  Built LaueConstant.Lower.N12Cells3 (37s)     Built LaueConstant.Lower.N12Cells1 (57s)   Built LaueConstant.Lower.N12Cells2 (57s)
+  Built LaueConstant.Lower.N28Cells4 (152s)    Built LaueConstant.Lower.N28Cells2 (167s)  Built LaueConstant.Lower.N28Cells3 (168s)
+  Built LaueConstant.Lower.N28Cells1 (116s)
+  Built LaueConstant.Lower.N12 (10s)           Built LaueConstant.Lower.N28 (9.2s)        Built LaueConstant.Lower.Main (3.6s)
+  Build completed successfully (18413 jobs).
+  492.69s user 108.70s system 6:55.93 total
+  audit lines identical to the ones above (all 23: [propext, Classical.choice, Quot.sound]).
+
+Changes outside LaueConstant/Lower/: one line appended to LaueConstant.lean (import LaueConstant.Lower.Main);
+new directory mutations_lower/ (not part of the library).  Defs.lean untouched.

@@ -1,0 +1,69 @@
+$ export PATH=$HOME/.elan/bin:$PATH LEAN_NUM_THREADS=3
+$ rm -rf .lake/build && time lake build
+# (project objects only: Mathlib is the cache cloned from ~/lean-projects/RankZero/.lake/packages)
+# (filtered out of this log: "trace:" lines, "Replayed"/":irArts" progress lines, and the repeated warning
+#  "imports `Mathlib` ... designed for use with the module system; consider adding `module`")
+ℹ [18356/18391] Built Experiments.KernelTrigBench (288ms)
+info: Experiments/KernelTrigBench.lean:103:0: 17056924336752381
+info: Experiments/KernelTrigBench.lean:104:0: 17056924336752380.000000
+info: Experiments/KernelTrigBench.lean:105:0: 13700064184277223818
+info: Experiments/KernelTrigBench.lean:106:0: 13700064184277231616.000000
+info: Experiments/KernelTrigBench.lean:107:0: 13700064184277223819
+info: Experiments/KernelTrigBench.lean:108:0: 58841327624571593698733553721
+info: Experiments/KernelTrigBench.lean:109:0: 58841327624571593698733553720
+⚠ [18357/18391] Built LaueConstant.Defs (7.8s)
+⚠ [18360/18391] Built Experiments.PolyPos (7.6s)
+info: Experiments/PolyPos.lean:130:0: 'PolyPos.check_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [18362/18391] Built Experiments.SinEnclosure (8.0s)
+info: Experiments/SinEnclosure.lean:79:0: 'SinEnclosure.sin_taylor' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Experiments/SinEnclosure.lean:80:0: 'SinEnclosure.cos_taylor' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [18364/18391] Built LaueConstant.Basic (4.7s)
+⚠ [18366/18391] Built LaueConstant.Decoupling (3.7s)
+⚠ [18368/18391] Built Experiments.PolyPosData (8.5s)
+info: Experiments/PolyPosData.lean:29:0: 'PolyPos.R2_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Experiments/PolyPosData.lean:30:0: 'PolyPos.R12_pos' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [18370/18391] Built LaueConstant.Scaling (4.1s)
+⚠ [18372/18391] Built LaueConstant.Gaussian (3.5s)
+⚠ [18374/18391] Built LaueConstant.Literature (5.6s)
+⚠ [18376/18391] Built LaueConstant.Main (3.5s)
+⚠ [18378/18391] Built Experiments.HermiteLadder (3.6s)
+info: Experiments/HermiteLadder.lean:130:0: 'Laue.hasDerivAt_fourier_gmon' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Experiments/HermiteLadder.lean:131:0: 'Laue.fourier_gmon_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: Experiments/HermiteLadder.lean:132:0: 'Laue.fourier_gmon' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [18380/18391] Built Experiments (2.9s)
+⚠ [18383/18391] Built LaueConstant.Dual (3.2s)
+⚠ [18385/18391] Built LaueConstant.Steps (2.3s)
+⚠ [18387/18391] Built LaueConstant.Audit (2.2s)
+info: LaueConstant/Audit.lean:8:0: 'Laue.T_decouple' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LaueConstant/Audit.lean:9:0: 'Laue.T_scaling' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LaueConstant/Audit.lean:10:0: 'Laue.T_main' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LaueConstant/Audit.lean:11:0: 'Laue.T_main_8176' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LaueConstant/Audit.lean:12:0: 'Laue.laue_ge_of_kappaBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LaueConstant/Audit.lean:13:0: 'Laue.laueConstant_ge' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LaueConstant/Audit.lean:14:0: 'Laue.laueConstant_ge_cStar' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LaueConstant/Audit.lean:15:0: 'Laue.laueConstant_le_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LaueConstant/Audit.lean:16:0: 'Laue.gauss_laueAdmissible' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LaueConstant/Audit.lean:17:0: 'Laue.laue_gauss' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LaueConstant/Audit.lean:18:0: 'Laue.integral_pow_mul_gauss' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LaueConstant/Audit.lean:19:0: 'Laue.LaueAdmissible.adjoint_adjoint' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LaueConstant/Audit.lean:20:0: 'Laue.LaueAdmissible.adjoint_laueAdmissible' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LaueConstant/Audit.lean:21:0: 'Laue.LaueAdmissible.laueLit_eq_laue' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LaueConstant/Audit.lean:22:0: 'Laue.laueAdmissible_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LaueConstant/Audit.lean:23:0: 'Laue.Admissible.even' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LaueConstant/Audit.lean:24:0: 'Laue.Admissible.variance_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LaueConstant/Audit.lean:25:0: 'Laue.numeric_bound_sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LaueConstant/Audit.lean:26:0: 'Laue.not_kappaBound_242' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LaueConstant/Audit.lean:27:0: 'Laue.kappaBound_of_dual' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LaueConstant/Audit.lean:28:0: 'Laue.kappaBound_two' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LaueConstant/Audit.lean:29:0: 'Laue.laueConstant_gt_unconditional' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LaueConstant/Audit.lean:30:0: 'Laue.kappaBound_of_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
+info: LaueConstant/Audit.lean:31:0: 'Laue.laueConstant_ge_of_steps' depends on axioms: [propext, Classical.choice, Quot.sound]
+⚠ [18389/18391] Built LaueConstant (2.3s)
+Build completed successfully (18391 jobs).
+lake build  30.43s user 39.98s system 185% cpu 37.930 total
+
+$ grep -rn 'sorry\|native_decide\|^axiom' LaueConstant Experiments LaueConstant.lean Experiments.lean
+Experiments/HermiteLadder.lean:8:Proved here (no sorry):
+Experiments/SinEnclosure.lean:8:From it we derive, sorry-free, Taylor enclosures of `sin` and `cos` of every order on `[-1,1]`,
+Experiments/KernelTrigBench.lean:4:Question: how expensive is it for the Lean *kernel* (`decide +kernel`, no `native_decide`) to
+# (the only hits are prose in comments)

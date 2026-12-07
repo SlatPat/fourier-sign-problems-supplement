@@ -1,0 +1,16 @@
+import LaueConstant.Lower.N12Data
+open Laue.Lower
+
+partial def findR (C : Cert) (P : Params) (lo rn : ℤ) : ℤ :=
+  if rn ≤ 0 then 0 else if cellOK C P (lo + rn) rn then rn else findR C P lo (rn / 2)
+
+partial def genCells (C : Cert) (P : Params) (hi rmax : ℤ) (lo : ℤ) (acc : Array ℤ) : Array ℤ :=
+  if hi ≤ lo then acc else
+    let rn := findR C P lo rmax
+    if rn == 0 then acc.push (-1) else genCells C P hi rmax (lo + 2 * rn) (acc.push rn)
+
+#eval do
+  let C : Cert := { N12.cert with rn := 9192, rd := 10000 }
+  let P : Params := { N12.params with K := 17 }
+  let cells := genCells C P (12 * 4096) 1024 0 #[]
+  IO.println s!"{cells.toList}"

@@ -1,0 +1,97 @@
+== mutations_lower/M0_control.lean
+-- control: first chunk of the real certificate (must SUCCEED)
+-- (end of output)
+== mutations_lower/M1_raise_rho.lean
+-- mutation: rho raised from 0.9192 to 0.9193 (above the certificate's optimum 0.91920004903...), same cells: must FAIL
+mutations_lower/M1_raise_rho.lean:6:94: error: Tactic `decide` failed to reduce
+  @decide (checkCells certM N12.params 2816 0 [128, 256, 256, 128, 256, 128, 256] = true)
+    (instDecidableEqBool (checkCells certM N12.params 2816 0 [128, 256, 256, 128, 256, 128, 256]) true)
+to `true` or `false`.
+
+-- (end of output)
+== mutations_lower/M2_raise_rho_tiny.lean
+-- mutation: rho = 0.9192001 (1e-7 above 0.9192; the true optimum of this data is 0.9192000490...).
+-- G(0) = rho_opt - rho < 0, so even the smallest cell at the origin must be REJECTED: must FAIL
+mutations_lower/M2_raise_rho_tiny.lean:7:51: error: Tactic `decide` failed to reduce
+  @decide (cellOK certM N12.params 1 1 = true) (instDecidableEqBool (cellOK certM N12.params 1 1) true)
+to `true` or `false`.
+
+Reduction got stuck at
+-- (end of output)
+== mutations_lower/M3_flip_weight_certOK.lean
+-- mutation: sign of the first cosine weight flipped: certOK (non-negative weights) must FAIL
+mutations_lower/M3_flip_weight_certOK.lean:5:36: error: Tactic `decide` proved that the proposition
+  certOK certM = true
+is false
+-- (end of output)
+== mutations_lower/M4_flip_weight_cells.lean
+-- mutation: sign of the first cosine weight flipped: the cell check must FAIL as well
+mutations_lower/M4_flip_weight_cells.lean:6:94: error: Tactic `decide` failed to reduce
+  @decide (checkCells certM N12.params 2816 0 [128, 256, 256, 128, 256, 128, 256] = true)
+    (instDecidableEqBool (checkCells certM N12.params 2816 0 [128, 256, 256, 128, 256, 128, 256]) true)
+to `true` or `false`.
+
+-- (end of output)
+== mutations_lower/M5_perturb_hermite.lean
+-- mutation: first Hermite coefficient DEcreased by a relative 1e-6 (this raises K near u = 0 by ~4e-6,
+-- far more than the slack 4.9e-8): must FAIL.
+-- (Increasing it instead lowers K on |u| < 0.707, where this chunk lives, and is legitimately accepted there;
+mutations_lower/M5_perturb_hermite.lean:9:94: error: Tactic `decide` failed to reduce
+  @decide (checkCells certM N12.params 2816 0 [128, 256, 256, 128, 256, 128, 256] = true)
+    (instDecidableEqBool (checkCells certM N12.params 2816 0 [128, 256, 256, 128, 256, 128, 256]) true)
+to `true` or `false`.
+
+-- (end of output)
+== mutations_lower/M5b_perturb_hermite_plus.lean
+-- mutation: first Hermite coefficient INcreased by a relative 1e-6; cells of the real certificate covering
+-- [4096/4096, 7168/4096] = [1, 1.75] (where H_2 > 0): must FAIL
+mutations_lower/M5b_perturb_hermite_plus.lean:7:102: error: Tactic `decide` failed to reduce
+  @decide (checkCells certM N12.params 7168 4096 [256, 256, 128, 128, 128, 256, 256, 128] = true)
+    (instDecidableEqBool (checkCells certM N12.params 7168 4096 [256, 256, 128, 128, 128, 256, 256, 128]) true)
+to `true` or `false`.
+
+-- (end of output)
+== mutations_lower/M5c_control_for_M5b.lean
+-- control for M5b: the same cells with the unmodified certificate: must SUCCEED
+-- (end of output)
+== mutations_lower/M6_final_r_too_big.lean
+-- mutation: the final numerical step with r = 0.844929 > 0.9192^2 = 0.84492864: must FAIL
+mutations_lower/M6_final_r_too_big.lean:3:63: error: unsolved goals
+⊢ False
+-- (end of output)
+== mutations_lower/M7_gap_in_cells.lean
+-- mutation: one cell removed from the control chunk (the cells no longer reach hi): must FAIL
+mutations_lower/M7_gap_in_cells.lean:5:92: error: Tactic `decide` failed to reduce
+  @decide (checkCells N12.cert N12.params 2816 0 [128, 256, 256, 128, 256, 128] = true)
+    (instDecidableEqBool (checkCells N12.cert N12.params 2816 0 [128, 256, 256, 128, 256, 128]) true)
+to `true` or `false`.
+
+-- (end of output)
+== mutations_lower/E_eval_booleans.lean
+-- compiled evaluation (#eval) of the same booleans (not proofs; shows the failing 'decide' calls above are on FALSE propositions)
+("M0", true)
+("M1", false)
+("M2", false)
+("M3", false)
+("M4", false)
+("M5", false)
+("M5b", false)
+("M5c", true)
+("M7", false)
+== mutations_lower/M8_N28_raise_rho.lean
+-- mutation (N = 28): rho = 0.9192118 > optimum 0.91921174764 of the rounded data.  G(0) = rho_opt - rho < 0, so
+-- the smallest cell at the origin must be REJECTED: must FAIL
+mutations_lower/M8_N28_raise_rho.lean:7:51: error: Tactic `decide` failed to reduce
+  @decide (cellOK certM N28.params 1 1 = true) (instDecidableEqBool (cellOK certM N28.params 1 1) true)
+to `true` or `false`.
+
+Reduction got stuck at
+  match
+-- (end of output)
+== mutations_lower/M9_N28_control_and_eval.lean
+-- control (N = 28): the smallest cell at the origin with the real data: must SUCCEED
+("N28 control cell", true)
+("N28 rho=0.9192118", false)
+("N28 flipped weight certOK", false)
+("N28 flipped weight first real cell", false, "real data:", true)
+-- (end of output)

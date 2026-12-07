@@ -1,0 +1,175 @@
+CERTIFICATE PLAN (stage 2) -- Laue's constant, Lean 4 / Mathlib (v4.37.0-rc2)
+=============================================================================
+Every claim below is tagged
+  [PROVED]    sorry-free Lean in this project (axioms = propext, Classical.choice, Quot.sound)
+  [MEASURED]  timing / count obtained by running something in this project or the audit scripts
+  [ESTIMATE]  extrapolation or judgement, not tested
+Machine: Apple silicon laptop, single thread per Lean process.
+
+-----------------------------------------------------------------------------
+0. What stage 1 leaves open
+-----------------------------------------------------------------------------
+T_main / laueConstant_ge are conditional on
+    KappaBound k0 :  forall m in P,  k0 <= m(0) + (4 pi^2/3) * int y^2 m(y) dy ,   k0 = 2.3382059.
+Stage 1 already reduces this to a statement with no integrals and no Fourier transforms:
+
+  [PROVED] LaueConstant/Dual.lean   kappaBound_of_dual
+      g integrable, g <= 1, (forall y, k0 <= (4 pi^2/3) y^2 + Re ghat(y))  ==>  KappaBound k0
+      (weak duality: int m Re ghat = int mhat g <= int mhat = m(0); uses Mathlib's
+       VectorFourier.integral_fourierIntegral_smul_eq_flip.)
+  [PROVED] LaueConstant/Dual.lean   ftRe_box
+      (1_{[-b,b]})^(y) = sin(2 pi b y)/(pi y)   (y != 0, b >= 0)
+  [PROVED] LaueConstant/Steps.lean  ftRe_steps, kappaBound_of_steps, laueConstant_ge_of_steps
+      for a jump list L = [(c_j, b_j)], b_j >= 0, g = sum_j c_j 1_{[-b_j,b_j]}:
+        (forall x, g x <= 1)
+        2.3382059 <= sum_j 2 c_j b_j
+        forall y > 0, 2.3382059 <= (4 pi^2/3) y^2 + (sum_j c_j sin(2 pi b_j y)) / (pi y)
+      ==>  0.817658 <= laueConstant.
+      This is literally the function Phi of auditLaue/verify_dual.py (same "jumps" form).
+  [PROVED] LaueConstant/Dual.lean   kappaBound_two, laueConstant_gt_unconditional
+      end-to-end run of the whole lower pipeline for the one-step g = 1_{[-1,1]}
+      (the pointwise inequality is then elementary: sin t >= t - t^3/6):
+        KappaBound 2   and   0.32 < laueConstant <= 1   with NO hypothesis.
+      (Weak -- the literature has 0.543 -- but it exercises every analytic step.)
+
+So the lower certificate is now exactly:  (i) g <= 1 for the step function, (ii) one inequality
+between elementary functions on (0, infinity).
+
+-----------------------------------------------------------------------------
+(a) LOWER certificate:  forall y>0,  k0 <= a y^2 + S(y)/(pi y),  S(y) = sum_j c_j sin(2 pi b_j y)
+-----------------------------------------------------------------------------
+Data (agentCons/cert_T*_g.json, jump form) [MEASURED with python]:
+    cert     jumps   sum|c_j|   max b_j   certified inf Phi (verify_dual.py)   -> 4 k^6/(81 pi^2)
+    T6        15      147.9       6       2.3347439                            0.8104
+    T12       33      695.7      12       2.3379938                            0.8172
+    T24       80     3331.3      24       2.3382059                            0.817658
+  b_j are multiples of 1/20, 1/40, 1/80; c_j have denominator 2^24.
+
+What Mathlib offers [checked by grep in this Mathlib]:
+  * no interval-arithmetic tactic and no norm_num extension for Real.sin / Real.cos;
+  * Real.sin_bound / Real.cos_bound: fixed low order only (error |x|^5/100, |x|^4*5/96);
+  * Complex.exp_bound: |exp x - sum_{m<n} x^m/m!| <= |x|^n (n+1)/(n! n) for |x| <= 1, any n;
+  * Real.pi_gt_d20 / Real.pi_lt_d20: pi to 20 decimals.
+  External libraries (interval arithmetic for Lean 4 with sin/cos support exists outside
+  Mathlib) were NOT installed or tested here: toolchain/Mathlib-revision compatibility unknown,
+  and several rely on native_decide, which is excluded.  The plan below needs none of them.
+
+Route (port of verify_dual.py; all pieces elementary):
+  L1 tail          y >= Y:  S(y)/(pi y) >= -sum|c_j|/(pi Y), a y^2 >= a Y^2.   norm_num + pi bounds.
+  L2 near zero     0 < y <= y0:  cos t >= 1 - t^2/2 inside ghat(y) = int g(t) cos(2 pi t y) dt
+                   gives Phi(y) >= Phi(0) - 2 pi^2 y^2 int t^2|g|  (Mathlib: Real.one_sub_sq_div_two_le_cos;
+                   the integral form is ftRe_eq_integral_cos, [PROVED] in Dual.lean).
+  L3 cell lemma    for |y-c| <= r:  Phi(y) >= Phi(c) - |Phi'(c)| r - B2 r^2/2,
+                   B2 = 2a + 4 pi^2 int t^2|g|.  Obtained WITHOUT differentiating Phi: apply
+                   |cos(u+h) - cos u + h sin u| <= h^2/2 under the integral sign; Phi(c), "Phi'(c)"
+                   are then explicit sums of sin/cos(2 pi b_j c) (the formulas in verify_dual.PhidPhi).
+  L4 g <= 1        value of g on (b_{i-1}, b_i] is a suffix sum of the c_j: reflective check on a
+                   sorted list, decide +kernel (80 rational additions).
+  L5 evaluator     certified enclosure of sin/cos(2 pi b c) for rational b, c:
+                   exact reduction mod pi/2 (the reduced argument is pi*rho/2 with rho rational,
+                   |rho| <= 1/2, so no error from pi in the reduction), pi replaced by a 20-digit
+                   rational with the Lipschitz bound |sin(pi rho/2) - sin(pi0 rho/2)| <= |pi-pi0|/4,
+                   then a Taylor polynomial evaluated in exact integer Horner form.
+     [PROVED]   Experiments/SinEnclosure.lean  sin_taylor, cos_taylor:
+                   |sin x - sum_{m<n} s_m x^m/m!| <= |x|^n (n+1)/(n! n)  for |x| <= 1, every n >= 1
+                   (same for cos), from Complex.exp_bound;  and one concrete instance
+                   |sin(1/3) - 0.32719469679615224| <= 1e-15  closed by norm_num.
+     [MEASURED] Experiments/KernelTrigBench.lean (+ Experiments/Timing/*.lean): the evaluator
+                   (range reduction + Horner, exact integers, output rounded to 2^-64) run inside
+                   the kernel by `decide +kernel` (no native_decide), 80 sines per point,
+                   point denominators 2^30:
+                      Taylor terms   points   kernel time (user)      per sine
+                      n = 8            32       3.6 s (0.4 s startup)   1.2 ms
+                      n = 8           256      29.9 s (+18 s system)    1.4 ms
+                      n = 12           32       5.2 s                   1.9 ms
+                      n = 12          128      20.2 s                   1.9 ms
+                      fixed-point 96 bit, n = 10, 32 points: 4.6 s      1.6 ms
+                   i.e. linear in the number of evaluations, about 1.2-1.9 ms per sin (kernel
+                   overhead, not big-number arithmetic, dominates: rounding at each step does not
+                   help).  Batches of >= 256 points show large system (memory) time: keep batches
+                   <= 128 points per theorem.
+                   NOT DONE: the soundness theorem linking this integer evaluator to Real.sin
+                   (needs: Horner identity by induction, the reduction identity, the pi-Lipschitz
+                   step).  The #eval sanity checks against Float agree to 16 digits.
+  L6 run           number of centres needed by the 2nd-order scheme [MEASURED: verify_dual.py]:
+                      T6: 6876     T12: 40266     T24: 33100
+                   (insensitive to the target: 31622 centres for target 2.338 on T24 -- the count
+                   is driven by B2 and by the 3e-4 slack of Phi over the whole interval [0,1.5]).
+                   Needed accuracy: slack at the tightest cell is 6e-8, so absolute error 1e-9 on
+                   Phi is enough; n = 8-10 Taylor terms and 64-96 fractional bits suffice
+                   (truncation (pi/4)^17*18/(17!*17) = 5e-17 per sine, times sum|c_j| = 3331).
+     [ESTIMATE] kernel time = centres x jumps x 2 (sin and cos) x 1.3 ms:
+                      T6  (Lambda >= 0.8104):    6876 x 15 x 2 x 1.3 ms  ~  4.5 CPU-minutes
+                      T12 (Lambda >= 0.8172):   40266 x 33 x 2 x 1.3 ms  ~  58  CPU-minutes
+                      T24 (Lambda >= 0.817658): 33100 x 80 x 2 x 1.3 ms  ~  1.9 CPU-hours
+                   embarrassingly parallel over files (3 cores: ~40 min for T24).
+                   Cheaper alternative if wanted: one degree-16 Taylor model of S per cell of
+                   half-width 1/(2 pi 24) (about 200-400 cells, 160 trig evaluations each, then a
+                   polynomial-positivity check as in Experiments/PolyPos.lean): ~1-2 CPU-minutes,
+                   at the price of a longer soundness proof.
+  Bottom line (a): FEASIBLE without native_decide and without any external library.
+     Analytic part: done.  Remaining work is proof engineering of L1-L5 (est. 800-1300 lines of
+     Lean; the only delicate part is the reflective evaluator's soundness, L5) plus L6 data
+     generation.  Risk: moderate (kernel memory on big batches; getting the evaluator's rounding
+     direction right).  Suggested order: T6 first (4.5 CPU-minutes, already Lambda >= 0.81),
+     then T24.
+
+-----------------------------------------------------------------------------
+(b) UPPER certificate:  Lambda <= 0.8449963  (auditLaue/upper_cert_K12.json)
+-----------------------------------------------------------------------------
+Density (2 pi convention):  p(x) = e^{-pi x^2} R(2 pi x^2),  R in Q[t] of degree 2K = 24, obtained
+from  sum_k a_k (2k)!/(4k)! H_{4k}  (physicists' Hermite, exact rational a_k, sum a_k = 1).
+To prove:  LaueAdmissible p  and  laue p = (1 + 8 sum k a_k)^2 <= 0.8449963; then
+laueConstant <= laue p by `laueConstant_le` [PROVED, Main.lean].
+
+  U1 Fourier transform of polynomial x Gaussian.
+     [PROVED] Experiments/HermiteLadder.lean
+        hasDerivAt_fourier_gmon : d/dy F(x^n g)(y) = -2 pi i F(x^{n+1} g)(y)        (all n)
+        fourier_gmon            : F(x^n e^{-pi x^2})(y) = P_n(y) e^{-pi y^2}          (all n)
+                                  P_0 = 1,  P_{n+1} = (i/2pi)(P_n' - 2 pi X P_n)  in C[X]
+        fourier_gmon_one/two    : explicit n = 1, 2:  F(x^2 g) = (1/(2 pi) - y^2) g.
+     Uses only Real.hasDerivAt_fourier, fourier_gaussian_pi, Polynomial.hasDerivAt.
+  U2 Self-duality  F p = p  for the specific R.
+     NOT DONE.  Two routes:
+       (i)  from fourier_gmon: check  sum_k r_k (2 pi)^k P_{2k} = R(2 pi X^2)  in C[X] -- a finite
+            identity, but with pi and i in the coefficients; needs a small reflective layer
+            (coefficient lists over Q after the substitution z = pi y^2), then decide +kernel;
+       (ii) structural: with A f = 2 pi x f - f', F(A f) = -i A(F f); psi_n = A^n g satisfies
+            F psi_n = (-i)^n psi_n, so any combination of psi_{4k} is self-dual with no identity
+            to check; what remains is the polynomial identity "sum a_k c_k h_{4k} = R(2 pi x^2)"
+            (rational after scaling), again a list computation.
+     [ESTIMATE] 200-300 lines; kernel cost negligible (25 x 25 rational table).
+  U3 Positivity of R on [0, infinity).
+     [PROVED] Experiments/PolyPos.lean  check_sound : a reflective certificate (Taylor shifts at
+        breakpoints + Horner-form lower bound on each piece + non-negative coefficients after the
+        last breakpoint) implies  forall x >= 0, 0 < R(x).
+     [PROVED] Experiments/PolyPosData.lean  R2_pos, R12_pos : the ACTUAL polynomials of
+        upper_cert_K2.json (degree 4, 19 pieces) and upper_cert_K12.json (degree 24, 41 pieces)
+        are positive on [0, infinity);  `decide +kernel` over Q.
+     [MEASURED] whole file (both certificates) checks in 5.5 s.
+        (R is in the probabilists' variable t = x^2 of the JSON; the 2 pi-convention density uses
+         R(2 pi x^2), same polynomial.)
+  U4 Moments.
+     [PROVED] LaueConstant/Gaussian.lean  integral_pow_mul_gauss :
+        int x^{2k} e^{-pi x^2} dx = (2k-1)!!/(2 pi)^k  (all k),  integrable_pow_mul_gauss.
+     So int p, int x^2 p are finite rational combinations: norm_num.
+  U5 Assembly: Admissible p (continuity, p >= 0 from U3, integrals from U4, p-hat = p from U2),
+     LaueAdmissible p, laue p = 4 pi^2 (int x^2 p)^2 = var^2, then a rational comparison.
+     [ESTIMATE] 150-250 lines, no new ideas.
+  End-to-end prototype actually completed: the Gaussian (K = 0):
+     [PROVED] gauss_laueAdmissible, laue_gauss : laue gauss = 1, laueConstant_le_one.
+     The first non-trivial member, Dreier's K = 2 example (0.8609), was NOT completed end to end:
+     U1, U3 (R2_pos), U4 are done for it; U2 (degree 8) and U5 are missing.
+  Bottom line (b): FEASIBLE, low risk; every analytic ingredient is in Mathlib and has been
+     exercised here.  Remaining: U2 + U5, est. 400-600 lines of Lean, kernel time seconds.
+
+-----------------------------------------------------------------------------
+Files backing the claims
+-----------------------------------------------------------------------------
+  LaueConstant/Dual.lean, Steps.lean          analytic reduction of the lower certificate
+  Experiments/SinEnclosure.lean                Taylor enclosures of sin, cos (any order)
+  Experiments/KernelTrigBench.lean, Timing/*   kernel cost of trig-sum evaluation (cost only)
+  Experiments/HermiteLadder.lean               F(x^n e^{-pi x^2}) for all n
+  Experiments/PolyPos.lean, PolyPosData.lean   positivity certificates, incl. the K = 12 data
+  generators: Experiments/upper_poly.py, Experiments/gen_polypos.py (exact rationals; read auditLaue/upper_cert_K*.json)
+Re-run timings:  time lake env lean Experiments/Timing/ExactN8_32.lean   (etc.)

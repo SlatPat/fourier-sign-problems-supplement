@@ -1,0 +1,66 @@
+=== M0_control : no change (must compile)
+    lean exit code 0, 0 error(s)
+    failing declarations, in order: (none)
+=== M1_conclusion_082 : conclude lambda >= 0.82 instead of 0.817658 from the same hypothesis
+    lean exit code 1, 1 error(s)
+      line 611 (in `numeric_bound`): unsolved goals
+    failing declarations, in order: numeric_bound
+=== M2_drop_ft_nonneg : drop non-negativity of the Fourier transform from the class
+    lean exit code 1, 5 error(s)
+      line 169 (in `ftRe_nonneg`): Function expected at
+      line 295 (in `LaueAdmissible.adjoint_admissible`): There are no additional binders or `let` bindings in the goal to introduce
+      line 403 (in `Admissible.dilate_admissible`): There are no additional binders or `let` bindings in the goal to introduce
+      line 542 (in `gauss_admissible`): Type mismatch
+      line 542 (in `gauss_admissible`): Did not find an occurrence of the pattern
+    failing declarations, in order: ftRe_nonneg, LaueAdmissible.adjoint_admissible, Admissible.dilate_admissible, gauss_admissible
+=== M3_scaling_constant : T_scaling with 8 pi^2 in place of 9 pi^2
+    lean exit code 1, 3 error(s)
+      line 457 (in `T_scaling`): linarith failed to find a contradiction
+      line 593 (in `laue_ge_of_kappaBound`): The argument
+      line 593 (in `laue_ge_of_kappaBound`): The argument
+    failing declarations, in order: T_scaling, laue_ge_of_kappaBound
+=== M4_decoupling_constant : decoupling identity with 2 pi^2 in place of 4 pi^2
+    lean exit code 1, 4 error(s)
+      line 324 (in `Admissible.laue_eq_c_mul_c`): unsolved goals
+      line 333 (in `T_decouple`): The argument
+      line 586 (in `laue_ge_of_kappaBound`): unsolved goals
+      line 671 (in `laueConstant_ge_cStar`): unsolved goals
+    failing declarations, in order: Admissible.laue_eq_c_mul_c, T_decouple, laue_ge_of_kappaBound, laueConstant_ge_cStar
+=== M5_weaker_hypothesis : hypothesis kappa >= 2.338 (instead of 2.3382059), same conclusion 0.817658
+    lean exit code 1, 2 error(s)
+      line 611 (in `numeric_bound`): unsolved goals
+      line 668 (in `laueConstant_ge`): The argument
+    failing declarations, in order: numeric_bound, laueConstant_ge
+=== M6_drop_ft_integrable : drop integrability of the Fourier transform from the class
+    lean exit code 1, 5 error(s)
+      line 171 (in `integrable_ftRe`): The environment does not contain `True.re`, so it is not possible to project the field `re` from an expression
+      line 182 (in `ft_ftRe_eq_neg`): The argument
+      line 297 (in `LaueAdmissible.adjoint_admissible`): Did not find an occurrence of the pattern
+      line 404 (in `Admissible.dilate_admissible`): Did not find an occurrence of the pattern
+      line 545 (in `gauss_admissible`): Did not find an occurrence of the pattern
+    failing declarations, in order: integrable_ftRe, ft_ftRe_eq_neg, LaueAdmissible.adjoint_admissible, Admissible.dilate_admissible, gauss_admissible
+=== M7_no_adjoint_variance : claim adjoint in P without the finite-adjoint-variance hypothesis
+    lean exit code 1, 8 error(s)
+      line 291 (in `LaueAdmissible.adjoint_admissible`): The environment does not contain `Laue.Admissible.integrable_sq_mul_ft`, so it is not possible to project the field `integrable_sq_mul_ft` from an exp
+      line 302 (in `LaueAdmissible.adjoint_laueAdmissible`): Function `adjoint_admissible` does not have a usable parameter of type `LaueAdmissible ...` for which to substitute `h`
+      line 313 (in `LaueAdmissible.adjoint_adjoint`): Function `adjoint_admissible` does not have a usable parameter of type `LaueAdmissible ...` for which to substitute `h`
+      line 309 (in `LaueAdmissible.adjoint_adjoint`): unsolved goals
+      line 333 (in `T_decouple`): Function `LaueAdmissible.adjoint_admissible` does not have a usable parameter of type `LaueAdmissible ...` for which to substitute `h`
+      line 589 (in `laue_ge_of_kappaBound`): Function `LaueAdmissible.adjoint_admissible` does not have a usable parameter of type `LaueAdmissible ...` for which to substitute `hp`
+      line 647 (in `LaueAdmissible.laue_nonneg`): Function `adjoint_admissible` does not have a usable parameter of type `LaueAdmissible ...` for which to substitute `hp`
+      line 679 (in `laueConstant_ge_cStar`): Function `LaueAdmissible.adjoint_admissible` does not have a usable parameter of type `LaueAdmissible ...` for which to substitute `hp`
+    failing declarations, in order: LaueAdmissible.adjoint_admissible, LaueAdmissible.adjoint_laueAdmissible, LaueAdmissible.adjoint_adjoint, T_decouple, laue_ge_of_kappaBound, LaueAdmissible.laue_nonneg, laueConstant_ge_cStar
+=== M8_drop_density_normalisation : drop the normalisation  int p = 1  from the class
+    lean exit code 1, 4 error(s)
+      line 177 (in `ftRe_zero`): Expected an equality or iff proof or definition name, but `h.integral_eq_one` is a proof of
+      line 289 (in `LaueAdmissible.adjoint_admissible`): Did not find an occurrence of the pattern
+      line 396 (in `Admissible.dilate_admissible`): Expected an equality or iff proof or definition name, but `h.integral_eq_one` is a proof of
+      line 539 (in `gauss_admissible`): Type mismatch
+    failing declarations, in order: ftRe_zero, LaueAdmissible.adjoint_admissible, Admissible.dilate_admissible, gauss_admissible
+=== M9_wrong_weight : hypothesis with weight 4 pi^2/4 instead of 4 pi^2/3 (T_scaling statement only)
+    lean exit code 1, 4 error(s)
+      line 455 (in `T_scaling`): The rewritten hypothesis
+      line 588 (in `laue_ge_of_kappaBound`): The argument
+      line 589 (in `laue_ge_of_kappaBound`): The argument
+      line 691 (in `KappaBound.cube_le`): The argument
+    failing declarations, in order: T_scaling, laue_ge_of_kappaBound, KappaBound.cube_le
